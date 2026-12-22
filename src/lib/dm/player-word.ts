@@ -23,7 +23,7 @@ import { aiPlaysSheet, borrowerNow } from "@/lib/dm/companion-command";
 import { gearLeaving, lentGearRefusal } from "@/lib/lent-character-logic";
 import { claimedBy } from "@/lib/dm/narration-slot";
 import { releasesReadiedOffTurn } from "@/lib/dm/held-turn";
-import { isNarration, saidAloud } from "@/lib/dm/ooc-question";
+import { isNarration, saidAloud, voicedByServer } from "@/lib/dm/ooc-question";
 import { resolveSheetRef } from "@/lib/dm/rolls";
 import type { CharacterSheet } from "@/lib/schemas/sheet";
 import type { ToolError } from "@/lib/dm/tool-errors";
@@ -346,10 +346,11 @@ export function firstWordThisTurnAt(campaignId: string, characterId: string, unt
 }
 
 // The DM's last narration, with when it was posted, or null: what a player's
-// answer since then answers (rest-tools.ts spendHitDiceInWords).
+// answer since then answers (rest-tools.ts spendHitDiceInWords). A companion's
+// own line under it (party-voices.ts) is not what asked them.
 export function lastNarration(campaignId: string): { content: string; createdAt: string } | null {
   const messages = listRecentMessages(campaignId, 50);
-  const last = messages[messages.findLastIndex(isNarration)];
+  const last = messages[messages.findLastIndex((message) => isNarration(message) && !voicedByServer(message))];
   return last ? { content: last.content, createdAt: last.createdAt } : null;
 }
 

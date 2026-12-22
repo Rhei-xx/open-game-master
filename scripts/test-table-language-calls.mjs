@@ -271,6 +271,8 @@ const CLASSIFIED = {
   "src/lib/dm/continue-scene.ts": { prose: 1, machine: 0 },
   "src/lib/dm/renarrate.ts": { prose: 1, machine: 0 },
   "src/lib/dm/narration-guard.ts": { prose: 1, machine: 0 },
+  // A companion's own line after a narration, heard at the table.
+  "src/lib/dm/party-voices.ts": { prose: 1, machine: 0 },
   // A delegated monster turn's narration (buildDmSystem) and its decision,
   // a JSON pick of action and target.
   "src/lib/dm/delegate.ts": { prose: 1, machine: 1 },

@@ -78,7 +78,7 @@ export function voiceOwedConscience(campaign: Campaign, message: VoicedMessage, 
 // The companion's line, as a GM message spoken by them: a speaker of kind
 // "pc" with their sheet id, the way the transcript and the narration voices
 // already give a party companion their own face and voice (speech-lines.ts).
-function sayAsCompanion(campaign: Campaign, companion: CharacterSheet, line: string): CampaignMessage {
+export function sayAsCompanion(campaign: Campaign, companion: Pick<CharacterSheet, "id" | "name">, line: string): CampaignMessage {
   const seq = allocateSeq(campaign.id);
   const message = insertCampaignMessage({
     campaignId: campaign.id,

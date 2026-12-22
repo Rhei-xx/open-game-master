@@ -2523,6 +2523,8 @@
     "lib/dm/party-split.ts#partial": [["key",1,"a character id in a group's or a read's list of ids, compared as stored (issue 951)"]],
     "lib/dm/party-split.ts#whole-single": [["identity",1,"the place a move goes to against the place the scene is at, whole names through textKey (issue 951)"],["key",1,"isUnnamedPlace: a place's name against the server's own stand-in for a place with no name, textKey on both sides, so nothing is written up there"]],
     "lib/dm/party-split.ts#whole": [["identity",2,"who goes when the party splits, by characterId or whole name (textKey)"]],
+    "lib/dm/party-voices-logic.ts#partial": [["search",1,"whether the players' lines or the narration name a companion (namesPattern, whole words), to pick who speaks up after a narration; no record is chosen by it, and a miss only leaves them to speak by chance"], ["parse",2,"a stage direction's asterisk and a figure in a spoken line, which keep it from the table"]],
+    "lib/dm/party-voices-logic.ts#whole": [["key",1,"a companion's new line against the ones they said lately, whole (textKey), so none is said twice; it names no record"]],
     "lib/dm/party-story.ts#partial": [["parse",6,"a model draft's quotes and its last sentence end"]],
     "lib/dm/party-tools.ts#bypass": [["identity",2,"the taken line's own name, granted as it was and named in the carrying refusal"]],
     "lib/dm/party-tools.ts#whole": [["identity",1,"a sheet by whole name"]],

@@ -62,6 +62,7 @@ and clamped by code.
 - **Transformation and polymorph engine** - real beast stat blocks for Wild Shape and Polymorph, with overflow damage and form reversion.
 - **Pet and familiar engine** - familiars, the Beast Master companion, the Drakewarden drake, and story pets, each validated against its source feature.
 - **Companion engine** - full companion characters with their own sheet and bot user, added to initiative and the battle map and auto-leveled with the party.
+- **Companion voices** (a prototype, off by default: the campaign's Bonds settings) - out of a fight, up to two companions answer the finished narration in their own words, each from a small tool-free call that holds only their personality, their standing with the party, their recent lines and the scene. A player who names a companion is answered; otherwise the warm and the bold speak up more often. The line is posted as the companion's own message and changes no game state (`src/lib/dm/party-voices.ts`).
 
 ### Items and anti-cheat
 

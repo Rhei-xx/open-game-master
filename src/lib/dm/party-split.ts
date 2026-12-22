@@ -34,7 +34,7 @@ import {
 import type { PartyState } from "@/lib/dm/party-logic";
 import { publishPersisted, publishWithSeq } from "@/lib/events";
 import { textKey } from "@/lib/language/text-logic";
-import { saidAloud } from "@/lib/dm/ooc-question";
+import { saidAloud, voicedByServer } from "@/lib/dm/ooc-question";
 import type { CharacterSheet } from "@/lib/schemas/sheet";
 
 // The party split up, kept on the party record (issue 951; the rules are in
@@ -128,7 +128,7 @@ function cameFrom(campaignId: string): string {
   if (!came) {
     return "";
   }
-  const since = listRecentMessages(campaignId, 60).filter((message) => message.authorType === "dm" && message.seq > came.at).length;
+  const since = listRecentMessages(campaignId, 60).filter((message) => message.authorType === "dm" && !voicedByServer(message) && message.seq > came.at).length;
   return since <= 1 ? came.from : "";
 }
 

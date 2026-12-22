@@ -138,7 +138,7 @@ import { imageProducerReady } from "@/lib/image-generate";
 import { enqueueNarrationAudio } from "@/lib/tts";
 import { fitsStoryWindow, requestDmMessage, type DmCallResult } from "@/lib/dm/model";
 import { requestTokens, sharedPrefixTokens } from "@/lib/dm/request-fit";
-import { OOC_ANSWER_INSTRUCTION, OOC_UNANSWERED_PREFIX, isOocAnswer, oocAnswer, oocQuestionPending } from "@/lib/dm/ooc-question";
+import { OOC_ANSWER_INSTRUCTION, OOC_UNANSWERED_PREFIX, isOocAnswer, oocAnswer, oocQuestionPending, voicedByServer } from "@/lib/dm/ooc-question";
 import { leftOut, leftOutPrompt, type TurnLine } from "@/lib/dm/left-out-logic";
 import { stopWordsFor } from "@/lib/language/language";
 import { releaseHarnessConversation } from "@/lib/harness/bridge";
@@ -197,7 +197,8 @@ import {
 import { liveStateFor, readAsides, readReply, readTurnEndInWords, registeringNames, ruledFor, turnOverFor } from "@/lib/dm/claims";
 import { modelTextLines } from "@/lib/dm/speech-lines";
 import { meetSpeakers } from "@/lib/dm/party-bonds";
-import { voiceOwedConscience } from "@/lib/dm/conscience-voice";
+import { sayAsCompanion, voiceOwedConscience } from "@/lib/dm/conscience-voice";
+import { speakForCompanions } from "@/lib/dm/party-voices";
 import { readRomanceScene, romanceSceneNotes } from "@/lib/dm/romance-scenes";
 import type { Speaker, SpokenLine } from "@/lib/dm/speech";
 import { pcLineCuts, unsaidPlayerLines, writtenInEnglish } from "@/lib/dm/pc-speech-logic";
@@ -4269,6 +4270,7 @@ async function runAdvance(context: TurnContext, turn: DmTurn) {
     }
   }
   let spoken: SpokenLine[] = [];
+  let companionLines: SpokenLine[] = [];
   if (!failed) {
     await ensureWhisperReplies(context, turn);
     // Sustained English at a German, French or Spanish table is put into
@@ -4438,13 +4440,16 @@ async function runAdvance(context: TurnContext, turn: DmTurn) {
         console.warn(`[dm-turn] turn ${turn.id}: ${row.name}'s player named ${row.diceSpent} hit dice and nothing spent them; spent at the turn's end (${row.hp}).`);
       }
     }
+    // The narration stands: the companions it left silent may speak for
+    // themselves about it (game setting companionVoices).
+    companionLines = await speakForCompanions(context.campaign, turn, spoken);
   }
   // A turn the queue gave up on writes nothing if it ever wakes: its notice
   // is already in the transcript (src/lib/dm/turn-halt.ts).
   if (jobAbandoned()) {
     throw new DmJobStopped("the turn was abandoned.");
   }
-  finalize(context, turn, failed, spoken);
+  finalize(context, turn, failed, spoken, companionLines);
   if (!failed) {
     giveCardsBack(campaignId, unresolved, callsMade);
     setJobStage("closing_chapter");
@@ -5194,7 +5199,7 @@ const REPEATED_RESCUE_FAILURE = "The Game Master repeated an earlier passage ins
 // (narration-tidy-logic.ts repeatsEarlierNarration).
 function recentGmNarrations(campaignId: string): string[] {
   return listRecentMessages(campaignId, REPEAT_LOOKBACK * 4)
-    .filter((message) => message.authorType === "dm")
+    .filter((message) => message.authorType === "dm" && !voicedByServer(message))
     .slice(-REPEAT_LOOKBACK)
     .map((message) => message.content);
 }
@@ -5870,7 +5875,7 @@ function emptyTurnPlayer(context: TurnContext): EmptyTurnPlayer | null {
 // (src/lib/dm/turn-halt.ts); restart recovery still reaches it here.
 export { haltDmTurn };
 
-function finalize(context: TurnContext, turn: DmTurn, failed: string, spoken: readonly SpokenLine[]) {
+function finalize(context: TurnContext, turn: DmTurn, failed: string, spoken: readonly SpokenLine[], companionLines: readonly SpokenLine[] = []) {
   const campaignId = context.campaign.id;
   // The place a player's reply, or a table note the turn's own tools
   // posted, made this narration take (src/lib/dm/narration-slot.ts). The
@@ -6069,6 +6074,16 @@ function finalize(context: TurnContext, turn: DmTurn, failed: string, spoken: re
   // move would make it look answered, and the follow-up turn would skip it.
   // The next narration, which answers it, says the line then.
   const voiced = voiceOwedConscience(context.campaign, message, { post: !slot.person });
+  // What the companions say of it in their own words (party-voices.ts), under
+  // the same rule. One whose conscience just spoke has said enough.
+  if (!slot.person) {
+    const heard = new Set(voiced.flatMap((said) => said.speech.map(({ speaker }) => speaker.id)));
+    for (const { line, speaker } of companionLines) {
+      if (!heard.has(speaker.id)) {
+        voiced.push(sayAsCompanion(context.campaign, speaker, line));
+      }
+    }
+  }
   // The scene a romance's other side was due to start, read against this
   // narration, and the next one chosen (issue 643).
   readRomanceScene(context.campaign, message, { handedNow: false });

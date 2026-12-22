@@ -580,6 +580,23 @@ export function BondsGroup({ settings, patch, lastingCompanions = false }: Base 
         </span>
       </div>
     ) : null}
+    {/* Only where it can matter: an AI narrator to share the talking with, and
+        a lasting companion to do it. */}
+    {lastingCompanions && settings.dmMode !== "human" ? (
+      <div data-settings-row="companion-voices" className="reveal flex flex-wrap items-center gap-2">
+        <span className="pk-rowlabel">{t("Companion talk")}</span>
+        <Tooltip content={t("Out of a fight, one or two companions may speak up after the GM's narration, each written on its own from their personality and how they feel about the party. Each line takes the narrator a little longer.")}>
+          <SettingToggle on={settings.companionVoices === "on"} onToggle={() => patch({ companionVoices: settings.companionVoices === "on" ? "off" : "on" })}>
+            {settings.companionVoices === "on" ? t("Companions speak for themselves") : t("The GM speaks for companions")}
+          </SettingToggle>
+        </Tooltip>
+        <span key={settings.companionVoices} className="live-in text-stone-500">
+          {settings.companionVoices === "on"
+            ? t("After a narration, one or two companions may answer in their own words. Turns take a little longer.")
+            : t("The GM writes what they say as part of the narration.")}
+        </span>
+      </div>
+    ) : null}
     </>
   );
 }

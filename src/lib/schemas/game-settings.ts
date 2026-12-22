@@ -192,6 +192,10 @@ export const gameSettingsSchema = z.object({
   // out; turn lets it turn on the party too. Read only while relationships
   // are on and a lasting companion travels with the party.
   companionConscience: z.enum(CONSCIENCE_SETTINGS).default("leave"),
+  // Companions speak for themselves after a narration, each in a small model
+  // call of their own (src/lib/dm/party-voices.ts). A prototype: off until it
+  // has been judged at real tables, since every line costs a call.
+  companionVoices: z.enum(["off", "on"]).default("off"),
   // When on, DM-initiated item and gold changes to player characters become
   // pending offers the owning player accepts or declines instead of applying
   // immediately (src/lib/dm/proposal-logic.ts). Off preserves auto-apply.

@@ -36,7 +36,7 @@ const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
 // How a companion is spoken to: the whole name, or a word of it that is a
 // name itself (capitalised, three letters or more), so "Nim" and "Ashveil"
 // for Nim Ashveil and never "the" or "von".
-function spokenNames(companionNames: readonly string[]): string[] {
+export function spokenNames(companionNames: readonly string[]): string[] {
   const forms = new Set<string>();
   for (const name of companionNames) {
     const whole = name.trim();

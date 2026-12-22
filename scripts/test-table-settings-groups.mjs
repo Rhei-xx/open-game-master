@@ -111,7 +111,7 @@ await test("no control was lost in the regrouping", () => {
     "multiclassingEnabled", "midGameJoinOpen", "holdSubmissions", "hpMethod", "startingWealth", "abilityRerollBelow",
     "beatReminder", "stages", "worldSimulation", "inventoryApprovals", "vitalsApprovals", "safety", "gm",
     "narrationGuard", "voice", "relationships", "romance", "companions", "maxCompanions", "maxGuests", "dmAssist",
-    "companionConscience",
+    "companionConscience", "companionVoices",
   ];
   for (const key of keys) {
     assert.match(now, new RegExp(`patch\\(\\{[^}]*\\b${key}\\b`), `${key} is still patched from the panel`);

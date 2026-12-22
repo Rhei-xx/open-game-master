@@ -146,6 +146,8 @@ export function campaignPayload(draft: CampaignDraft, { solo, aiNarrates }: Pick
       // default, nothing is decided by it before the first scene, and it
       // matters only once a lasting companion travels with the party, so it
       // lives in the campaign's Bonds settings (AGENTS.md settings rule 2).
+      // `companionVoices` (src/lib/dm/party-voices.ts) is beside it there, for
+      // the same reasons; it starts off.
     },
   };
 }

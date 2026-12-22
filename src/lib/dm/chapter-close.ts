@@ -42,6 +42,7 @@ import type { FactCandidate } from "@/lib/dm/fact-logic";
 import { CONSOLIDATION_INSTRUCTIONS, consolidationRetirements } from "@/lib/dm/fact-consolidation-logic";
 import { factsOnFileFor } from "@/lib/dm/fact-consolidation";
 import { advanceNpcAgency } from "@/lib/dm/npc-agency";
+import { voicedByServer } from "@/lib/dm/ooc-question";
 import { advanceRelationships } from "@/lib/dm/relationship-tick";
 import { captureBoundarySnapshot } from "@/lib/db/snapshots";
 import { indexChapter } from "@/lib/dm/memory-index";
@@ -479,7 +480,7 @@ export async function maybeCloseChapter(
   if (!summarized && summariesOn) {
     const { summary: running } = getCampaignSummaryState(campaignId);
     const lastNarration =
-      [...listMessagesInSeqRange(campaignId, chapter.seqStart, seqEnd)].reverse().find((message) => message.authorType === "dm")?.content ?? "";
+      [...listMessagesInSeqRange(campaignId, chapter.seqStart, seqEnd)].reverse().find((message) => message.authorType === "dm" && !voicedByServer(message))?.content ?? "";
     parsed = {
       ...parsed,
       summary: extractiveChapterSummary({

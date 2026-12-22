@@ -18,6 +18,7 @@ import type { MapLabel } from "@/lib/battlemap/scene";
 import { EncounterPanel } from "@/app/campaigns/[campaignId]/EncounterPanel";
 import type { DepartingSheet } from "@/app/campaigns/[campaignId]/departing";
 import { PartyPanel } from "@/app/campaigns/[campaignId]/PartyPanel";
+import { voicedByServer } from "@/lib/dm/ooc-question";
 import { segmentsOf, speakersIn } from "@/lib/dm/speech";
 import type { CastMember } from "@/lib/dm/cast";
 import {
@@ -430,7 +431,8 @@ export function SidePanelRouter({
     if (campaign?.gameSettings?.presentation !== "theatre") {
       return null;
     }
-    const latest = [...messages].reverse().find((message) => message.authorType === "dm");
+    // Not a companion's own line after it, which has no NPC to show.
+    const latest = [...messages].reverse().find((message) => message.authorType === "dm" && !voicedByServer(message));
     if (!latest) {
       return null;
     }
