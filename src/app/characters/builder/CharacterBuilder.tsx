@@ -47,6 +47,8 @@ import {
   type BuilderResult,
   type StepBlock,
 } from "./submit";
+import { EMPTY_PERSONA } from "@/lib/backgrounds/persona-logic";
+import { CharacterCardImport } from "./CharacterCardImport";
 import { clearBuilderDraft, readBuilderDraft, writeBuilderDraft, type BuilderDraft } from "./builderDraft";
 import { builderActions, extraClassRows, useBuilderDerived } from "./useBuilderDerived";
 import { classSplitWords } from "./multiclassBuild";
@@ -230,6 +232,7 @@ function CharacterBuilderForm({
   onCancel,
   quizVoice = "player",
   openQuiz = false,
+  takesCards = false,
   className,
 }: {
   // The table the character is made for: its hit point method and starting
@@ -277,6 +280,9 @@ function CharacterBuilderForm({
   quizVoice?: QuizVoice;
   // Open on "Help me build" (the hero chooser's door to it, backlog F1).
   openQuiz?: boolean;
+  // Offer "Use a character card" on the first step: for an ally the GM plays,
+  // since a card is written to be spoken for.
+  takesCards?: boolean;
   className?: string;
 }) {
   // creator.css stills its loops under <html data-effects="low">, which only
@@ -704,6 +710,20 @@ function CharacterBuilderForm({
         <>
           {undoBar("calling")}
           {owedLine(owed.calling)}
+          {takesCards && !initial && hostOffers(capabilities, "companionSpeech") ? (
+            // In the step, so on a phone it scrolls away with the rest of it.
+            <CharacterCardImport
+              onPerson={(person, portrait) =>
+                state.restoreDraft({
+                  name: person.name,
+                  appearance: person.appearance,
+                  backstory: person.backstory,
+                  persona: { ...EMPTY_PERSONA, trait: person.trait, ...(person.speech ? { speech: person.speech } : {}) },
+                  ...(portrait ? { portrait } : {}),
+                })
+              }
+            />
+          ) : null}
           <CallingStep
             notices={<ContentNotices pack={pack} packInstalled={packInstalled} />}
             genderField={<GenderField state={state} className="mt-4" />}

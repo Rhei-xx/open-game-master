@@ -115,6 +115,8 @@ export type VoiceBrief = {
   backstory: string;
   // One line a hero: "Arin: friendly".
   feelings: readonly string[];
+  // Lines they would say, from their character card.
+  samples: readonly string[];
   // What they said lately, newest last.
   ownLines: readonly string[];
 };
@@ -128,6 +130,9 @@ export function voiceSystem(brief: VoiceBrief): string {
       ...(brief.backstory ? [`- Past: ${brief.backstory}`] : []),
       ...(brief.feelings.length ? [`- How you feel about the others, shown in your tone and never announced: ${brief.feelings.join("; ")}`] : []),
     ].join("\n"),
+    ...(brief.samples.length
+      ? [`HOW YOU SOUND, from other days. Speak in this manner; the words, people and places in these are not this scene's, so never repeat them:\n${brief.samples.map((line) => `- ${line}`).join("\n")}`]
+      : []),
     ...(brief.ownLines.length
       ? [`THINGS YOU SAID LATELY. Keep this voice, and do not repeat these lines or their point:\n${brief.ownLines.map((line) => `- ${line}`).join("\n")}`]
       : []),

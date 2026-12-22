@@ -103,7 +103,7 @@ export function personaSuggestionsFor(
   return { lists, fromBackground: true };
 }
 
-// The four lines trimmed, or undefined when every one is blank: a blank
+// The lines trimmed, or undefined when every one is blank: a blank
 // panel sends nothing, and a sheet without the field reads the same.
 export function personaOrNothing(persona: Partial<Persona> | null | undefined): Persona | undefined {
   if (!persona) {
@@ -115,7 +115,16 @@ export function personaOrNothing(persona: Partial<Persona> | null | undefined): 
     bond: (persona.bond ?? "").trim(),
     flaw: (persona.flaw ?? "").trim(),
   };
-  return PERSONA_KEYS.some((key) => trimmed[key]) ? trimmed : undefined;
+  const speech = (persona.speech ?? "").trim();
+  if (speech) {
+    trimmed.speech = speech;
+  }
+  return speech || PERSONA_KEYS.some((key) => trimmed[key]) ? trimmed : undefined;
+}
+
+// The lines a companion would say, as given (personaSchema `speech`).
+export function speechSamples(persona: Partial<Persona> | null | undefined): string[] {
+  return (persona?.speech ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
 }
 
 // The GM's line: each given entry named and quoted, in the sheet's order.

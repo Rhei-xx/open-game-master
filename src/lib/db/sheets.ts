@@ -405,10 +405,10 @@ export function setSheetSummon(sheetId: string, summon: CharacterSheet["summon"]
   return getSheetById(sheetId);
 }
 
-// The personality as stored: '' when none of the four lines holds anything,
+// The personality as stored: '' when none of its lines holds anything,
 // so a blank panel and a sheet from before the field read alike.
 function personaJson(persona: CharacterSheet["persona"]): string {
-  return persona && (persona.trait || persona.ideal || persona.bond || persona.flaw) ? JSON.stringify(persona) : "";
+  return persona && (persona.trait || persona.ideal || persona.bond || persona.flaw || persona.speech) ? JSON.stringify(persona) : "";
 }
 
 function personaOf(raw: string | null | undefined): Pick<CharacterSheet, "persona"> {

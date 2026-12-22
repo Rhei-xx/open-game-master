@@ -164,6 +164,17 @@ await test("a line that crosses one of the table's limits is not said", async ()
   world.close();
 });
 
+await test("one brought from a character card is asked in the manner of their lines, less any that crosses a limit", async () => {
+  const { world, party, say, told, voiceCalls } = await table({ gameSettings: { safety: { boundaries: "standard", lines: ["spiders"], veils: [] } } });
+  world.patch(party.Mira.id, { persona: { trait: "wry", speech: "Only the tide knows.\nI once ate a spider." } });
+  await say("Mira, what now?", [reply({ text: NARRATION }), says("Only the tide knows.")]);
+  const asked = String(voiceCalls()[0].messages[0].content);
+  assert.match(asked, /HOW YOU SOUND[^]*- Only the tide knows\./);
+  assert.doesNotMatch(asked, /ate a spider/);
+  assert.equal(told().length, 1, "an example line said back word for word is not theirs to say");
+  world.close();
+});
+
 await test("a companion the narration quoted is not asked again", async () => {
   const { world, say, told, voiceCalls } = await table();
   await say("Mira, what now?", [reply({ text: `${NARRATION} "Not again," says Mira.` }), says("Never.")]);

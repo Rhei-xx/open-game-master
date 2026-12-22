@@ -97,6 +97,7 @@ function NewCharacterInner() {
         startLevel={door.level}
         levelNote={door.levelNote}
         draftKey={DRAFT_KEY}
+        takesCards={role === "companion"}
         onCancel={() => navigateTo("/characters")}
       />
     </main>

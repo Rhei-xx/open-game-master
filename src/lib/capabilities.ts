@@ -127,6 +127,9 @@ export const SERVER_FEATURES = {
   // Identity step and on the sheet in play: the `persona` field an older
   // host drops while answering the save as done.
   persona: true,
+  // A character card in the companion builder: the `speech` lines of a
+  // personality, which an older host drops while answering the save as done.
+  companionSpeech: true,
   // "Add a second class" in the builder (backlog F9): a class list on a new
   // character, which an older host folds into one class.
   builderMulticlass: true,

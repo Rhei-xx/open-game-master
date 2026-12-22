@@ -542,11 +542,17 @@ export const attractionSchema = z.object({
 // party like the backstory, and read by the GM beside it every turn
 // (src/lib/dm/prompt.ts describeSheet).
 export const PERSONA_ENTRY_MAX = 300;
+// Lines a companion would say, one a row, that their voice is taken from
+// (src/lib/dm/party-voices.ts). Only a character card fills it
+// (src/lib/characters/character-card-logic.ts), so it is absent on any other
+// sheet, and no builder asks for it.
+export const SPEECH_MAX = 700;
 export const personaSchema = z.object({
   trait: z.string().trim().max(PERSONA_ENTRY_MAX).default(""),
   ideal: z.string().trim().max(PERSONA_ENTRY_MAX).default(""),
   bond: z.string().trim().max(PERSONA_ENTRY_MAX).default(""),
   flaw: z.string().trim().max(PERSONA_ENTRY_MAX).default(""),
+  speech: z.string().trim().max(SPEECH_MAX).optional(),
 });
 export type Persona = z.infer<typeof personaSchema>;
 

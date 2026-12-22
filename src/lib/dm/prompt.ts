@@ -125,7 +125,7 @@ import { conversationNote, type Conversation } from "@/lib/dm/conversation-logic
 import { ADVANTAGE_SOURCES } from "@/lib/dm/pc-attack-options";
 import { PLACE_DIRECTIONS, PLACE_DISTANCES } from "@/lib/overworld/places";
 import { heroFell } from "@/lib/characters/fallen-logic";
-import { personaLine } from "@/lib/backgrounds/persona-logic";
+import { personaLine, speechSamples } from "@/lib/backgrounds/persona-logic";
 
 // The rolls the moment shows have landed and been told (issue 931): under a
 // bare "Recent rolls" the model told last round's 6 damage on the hero again
@@ -1024,6 +1024,12 @@ export function describeSheet(
     // talks, what moves them and what trips them up, for the GM to play
     // their NPCs against and to give the flaw its moments.
     lines.push(`  Personality: ${options.compact ? cutForRoom(personality, COMPACT_TEXT_CHARS.persona) : personality}`);
+  }
+  const samples = sheet.isCompanion ? speechSamples(sheet.persona) : [];
+  if (samples.length) {
+    // Two are enough to hear them by; a companion who speaks for themselves
+    // is shown all of them (party-voices.ts).
+    lines.push(`  Talks like this (their manner, never lines to repeat): ${samples.slice(0, 2).map((line) => `"${line}"`).join(" ")}`);
   }
   if (sheet.hopes) {
     // What the player would love to see happen (a romance, a rival, a

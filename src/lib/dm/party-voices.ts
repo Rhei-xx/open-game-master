@@ -5,7 +5,7 @@ import { getActiveEncounter } from "@/lib/db/encounters";
 import { listRecentMessages, type CampaignMessage } from "@/lib/db/messages";
 import { listRelationshipsForSubject } from "@/lib/db/relationships";
 import { listSheets } from "@/lib/db/sheets";
-import { personaLine } from "@/lib/backgrounds/persona-logic";
+import { personaLine, speechSamples } from "@/lib/backgrounds/persona-logic";
 import { heroFell } from "@/lib/characters/fallen-logic";
 import { canAct } from "@/lib/dm/can-act";
 import { consciousCompanions } from "@/lib/dm/conscience";
@@ -142,6 +142,8 @@ export async function speakForCompanions(
       personality: cutForRoom(personaLine(companion.persona) || companion.personality, 900),
       backstory: companion.backstory && companion.backstory !== companion.personality ? cutForRoom(companion.backstory, 600) : "",
       feelings: feelingsOf(campaign, companion, sheets),
+      // One that crosses the table's limits would teach the voice to.
+      samples: speechSamples(companion.persona).filter((line) => !lineViolations(line, safety.lines, language).length),
       ownLines,
     });
     // One after another: the second hears the first, and may answer them.
@@ -162,7 +164,7 @@ export async function speakForCompanions(
     });
     assertJobLive();
     const raw = result && !result.error && typeof result.message?.content === "string" ? stripReasoningArtifacts(result.message.content) : "";
-    const line = voiceLine(raw, ownLines);
+    const line = voiceLine(raw, [...ownLines, ...speechSamples(companion.persona)]);
     if (line && !lineViolations(line, safety.lines, language).length) {
       lines.push({ line, speaker: { kind: "pc", id: companion.id, name: companion.name } });
     }

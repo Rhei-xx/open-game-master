@@ -63,6 +63,7 @@ and clamped by code.
 - **Pet and familiar engine** - familiars, the Beast Master companion, the Drakewarden drake, and story pets, each validated against its source feature.
 - **Companion engine** - full companion characters with their own sheet and bot user, added to initiative and the battle map and auto-leveled with the party.
 - **Companion voices** (a prototype, off by default: the campaign's Bonds settings) - out of a fight, up to two companions answer the finished narration in their own words, each from a small tool-free call that holds only their personality, their standing with the party, their recent lines and the scene. A player who names a companion is answered; otherwise the warm and the bold speak up more often. The line is posted as the companion's own message and changes no game state (`src/lib/dm/party-voices.ts`).
+- **Character cards** - the companion builder reads a SillyTavern card (PNG or JSON, versions 1 to 3) in the browser and fills in the name, looks, story, traits, portrait and a few lines the character would say; the player still picks a legal class, species and scores. The card's system prompt, other instructions, lorebook and opening scene are left out, and the builder says so. The lines are kept with the personality as `speech`, shown on the sheet as "How they talk", and guide the GM and the companion's own voice (`src/lib/characters/character-card-logic.ts`).
 
 ### Items and anti-cheat
 
